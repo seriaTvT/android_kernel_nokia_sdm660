@@ -61,3 +61,23 @@ adb shell 'uname -r; getprop sys.boot_completed'
 The probe requires slot B. It reports progress in the USB product name
 before releasing the USB controller to Android. A successful boot returns
 `4.4.302-perf` and `1` from the two ADB commands.
+
+## ADSP investigation
+
+The stock DTB and firmware can boot the diagnostic 4.4.302 kernel and mount
+both system and vendor through dm-verity. With ADSP enabled on the tested
+phone, the secure PAS authentication/reset call returned with transport
+status zero and firmware status zero. The system then reset before the
+normal PIL reset-complete message.
+
+A temporary three-second delay before dropping the SCM bandwidth vote let
+ADSP report its power/clock-ready interrupt. Correcting the vote reference
+count and retaining the vote for a test boot each still reproduced a reset.
+The observations narrow the investigation to ADSP bring-up and leave the
+specific failure unresolved. The boot probe continues to skip the ADSP
+loader.
+
+With ADSP skipped, the Android system log showed about 116.5 seconds
+between the start of AudioService and the next SystemServer service.
+The crash log reported an IAudioFlinger timeout. The sensor daemon also
+reported SMGR timeouts. Keep these in mind when measuring boot progress.
