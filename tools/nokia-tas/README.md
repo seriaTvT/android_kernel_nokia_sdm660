@@ -81,3 +81,83 @@ With ADSP skipped, the Android system log showed about 116.5 seconds
 between the start of AudioService and the next SystemServer service.
 The crash log reported an IAudioFlinger timeout. The sensor daemon also
 reported SMGR timeouts. Keep these in mind when measuring boot progress.
+
+### HMD 4.4.153 control build
+
+On the same TAS PVT phone, HMD's [Nokiax71_V1.18K source release][hmd-x71]
+built with Android GCC 4.9 and GNU binutils booted 00CN_1_18J with the ADSP
+loader enabled. With the verification initramfs above and the ADSP loader
+enabled, the boot animation ended at 33.1 seconds. Replacing only the kernel
+in the backed-up boot image gave 25.5 seconds, with the original ramdisk, DTB,
+and command line. AudioFlinger responded and SensorService reported 42
+hardware sensors running in both cases. On the kernel-only boot, the kernel
+log recorded `adsp: Brought out of reset` and the power/clock-ready interrupt.
+The crash log was empty. The same kernel-only procedure with kernel.org
+[GCC 5.5 and GNU binutils][gcc-55] also booted. ADSP became ready at 5.55
+seconds and the boot animation ended at 26.5 seconds. AudioFlinger reported
+hardware status zero and active mixer output threads, and all 42 hardware
+sensors were running.
+
+Copy the running firmware's kernel config into the HMD build directory.
+Set `out` to an absolute output path and `CROSS_COMPILE_ARM32` to the
+Android ARM32 tool prefix. Use the HMD release as the current directory
+and put Android GCC 4.9 and its GNU binutils on `PATH`.
+
+```sh
+mkdir -p "$out"
+adb exec-out cat /proc/config.gz | gzip -dc > "$out/.config"
+make O="$out" ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- \
+  CC=aarch64-linux-android-gcc LD=aarch64-linux-android-ld olddefconfig
+make O="$out" ARCH=arm64 CROSS_COMPILE=aarch64-linux-android- \
+  CROSS_COMPILE_ARM32="$CROSS_COMPILE_ARM32" \
+  CROSS_COMPILE_COMPAT="$CROSS_COMPILE_ARM32" \
+  CC=aarch64-linux-android-gcc LD=aarch64-linux-android-ld \
+  LDFLAGS_vmlinux='-p --no-undefined -X -pie -Bsymbolic --build-id --strip-debug' \
+  -j8 Image
+```
+
+The build uses the HMD source release's trust bundle, which already
+contains the Nokia_PDA public certificate. On an OpenSSL 3 host, the old
+host tools may require explicit include and library paths. The test used
+host Clang and pointed `HOSTLOADLIBES_extract-cert` and
+`HOSTLOADLIBES_sign-file` at `libcrypto.so.3`.
+
+To reproduce the kernel-only boot on this firmware, run the following
+in an empty working directory using the backed-up `boot_b.img` for the
+running firmware:
+
+```sh
+magiskboot unpack -n -h /path/to/boot_b.img
+gzip -n -9 < "$out/arch/arm64/boot/Image" > kernel
+magiskboot repack -n /path/to/boot_b.img hmd-test.img
+magiskboot verify hmd-test.img
+fastboot boot hmd-test.img
+adb shell 'cat /proc/version; getprop sys.boot_completed'
+adb shell 'dumpsys -t 5 media.audio_flinger; dumpsys -t 5 sensorservice'
+```
+
+The 4.4.302 shared tree, configured from that same running firmware,
+still reset after handing off to Android with Clang 12/LLD, Clang 12/GNU
+ld, and GCC 11/GNU ld. This config required enabling
+`CONFIG_SND_SOC_SDM660_COMMON` and compiling the legacy touchscreen
+tentative definitions with `-fcommon`. Android GCC 4.9 built the HMD source,
+while the 4.4.302 ARM64 tree requires GCC 5.1 or later. The Clang 12/LLD
+build of the HMD source reset before the root-mount checkpoint.
+
+With the original ramdisk and command line, 4.4.302 built with GCC 5.5
+or GCC 11 reset and returned to the installed kernel. The two GCC 5.5
+builds used the same ARM64 compiler and linker. The HMD build using
+GCC 11 also reset before ADB became available. After the failed 4.4.302
+boots, the PMIC reported a hard reset followed by a cold boot. The
+secure-world per-CPU reset counters were zero. The 4.4.302 USB console
+showed no Linux subsystem restart request or panic before the reset,
+including with subsystem restart work disabled for one diagnostic boot.
+
+Replacing the SMP2P driver with the HMD version and fixing early-return
+lock leaks in the legacy SMEM driver were each tested in a temporary
+4.4.302 image. Both images reset. The SMP2P test reset before the root
+checkpoint, while the SMEM test reached Android init. The source of the
+reset remains undetermined.
+
+[gcc-55]: https://cdn.kernel.org/pub/tools/crosstool/files/bin/x86_64/5.5.0/
+[hmd-x71]: https://github.com/HMD-OSS-Archive/android_kernel_nokia_x71/tree/Nokiax71_V1.18K
