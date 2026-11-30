@@ -159,5 +159,21 @@ lock leaks in the legacy SMEM driver were each tested in a temporary
 checkpoint, while the SMEM test reached Android init. The source of the
 reset remains undetermined.
 
+### Historical 4.4.302 checkpoints
+
+Two additional temporary boots used the kernel.org GCC 5.5 toolchain
+and replaced only the kernel in the same backed-up boot image. Both
+builds kept the ADSP loader enabled.
+
+| Source revision | TAS PVT boot result |
+| --- | --- |
+| [`b171377bb8b1`][tas-import], first TAS config fragment | USB disconnected before ADB. Android later reported the installed 4.4.153 kernel and FIH reset code `0x27`. The effective kernel config matched the previously tested 4.4.302 head. |
+| [`2abe836a583e`][lineage-20], older LineageOS 20 tree | USB disconnected before ADB. Android later reported the installed 4.4.153 kernel and FIH reset code `0x21`. Kconfig adapted the stock config to this tree. |
+
+The tests yielded no working 4.4.302 checkpoint to bound a regression.
+Use the verified HMD 4.4.153 release as the TAS baseline for future work.
+
 [gcc-55]: https://cdn.kernel.org/pub/tools/crosstool/files/bin/x86_64/5.5.0/
 [hmd-x71]: https://github.com/HMD-OSS-Archive/android_kernel_nokia_x71/tree/Nokiax71_V1.18K
+[tas-import]: https://github.com/LineageOS/android_kernel_nokia_sdm660/commit/b171377bb8b18af4507772c05a8fc9e26662109b
+[lineage-20]: https://github.com/LineageOS/android_kernel_nokia_sdm660/commit/2abe836a583ee41b41f4fc5c254a0111e56d0668
