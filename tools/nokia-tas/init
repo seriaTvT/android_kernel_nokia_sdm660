@@ -1,0 +1,89 @@
+#!/bin/busybox sh
+# SPDX-License-Identifier: GPL-2.0
+b() { /bin/busybox "$@"; }
+b mount -t proc proc /proc || exec /bin/busybox reboot -f
+b mount -t sysfs sysfs /sys || exec /bin/busybox reboot -f
+b mount -t configfs configfs /config || exec /bin/busybox reboot -f
+i=0
+while [ "$i" -lt 80 ]; do
+    for udc in /sys/class/udc/*; do
+        [ -d "$udc" ] && break 2
+    done
+    i=$((i+1))
+    b usleep 100000
+done
+[ -d "$udc" ] || exec /bin/busybox reboot -f
+gadget=/config/usb_gadget/tas
+b mkdir "$gadget"
+cd "$gadget" || exec /bin/busybox reboot -f
+printf '0x2e04\n' > idVendor
+printf '0xc080\n' > idProduct
+b mkdir strings/0x409 configs/c.1 functions/gser.usb0
+printf 'TAS\n' > strings/0x409/manufacturer
+b ln -s functions/gser.usb0 configs/c.1/
+version=$(b uname -r)
+report() {
+    if [ "$bound" = 1 ]; then
+        printf '\n' > UDC
+        b sleep 1
+    fi
+    printf 'TAS-%s-%s\n' "$version" "$1" > strings/0x409/product
+    printf '%s\n' "${udc##*/}" > UDC
+    bound=1
+    b sleep 3
+}
+finish() {
+    report "$1"
+    b sleep 13
+    exec /bin/busybox reboot -f
+}
+block_node() {
+    IFS=: read -r major minor < "$1" && b mknod "$2" b "$major" "$minor"
+}
+cmdline=$(b cat /proc/cmdline)
+case " $cmdline " in
+    *" androidboot.slot_suffix=_b "*) ;;
+    *) finish unexpected-slot ;;
+esac
+i=0
+while [ "$i" -lt 50 ]; do
+    for entry in /sys/class/block/mmcblk*/uevent; do
+        if b grep -qx 'PARTNAME=system_b' "$entry"; then
+            disk="${entry%/uevent}"
+            part="${disk##*/}"
+            break 2
+        fi
+    done
+    i=$((i+1))
+    b usleep 100000
+done
+[ -n "$part" ] || finish system-b-not-found
+block_node "$disk/dev" "/dev/$part" || finish system-b-node-failed
+b mount -t ext4 -o ro,noload "/dev/$part" /check || finish system-b-mount-failed
+[ -e /check/init ] || finish system-b-init-missing
+b umount /check || finish system-b-unmount-failed
+case " $cmdline " in
+    *" veritykeyid=id:a6fbfa0d257c5e8b146933a39cf811eb723cc45c "*) ;;
+    *) finish system-ok-no-veritykey ;;
+esac
+[ -r /sys/class/misc/device-mapper/dev ] || finish system-ok-no-dm-control
+IFS=: read -r major minor < /sys/class/misc/device-mapper/dev
+b mknod /dev/mapper/control c "$major" "$minor" || finish system-ok-dm-node-failed
+report "system-$part-ok-dm-start"
+result=$(/bin/check-verity "$part") || finish "dm-$result"
+[ "$result" = ok ] || finish dm-no-result
+for entry in /sys/class/block/dm-*/dm/name; do
+    [ "$(b cat "$entry" 2>/dev/null)" = system ] || continue
+    dm="${entry%/dm/name}"
+    block_node "$dm/dev" /dev/tas-verified || finish dm-ok-node-failed
+    b mount -t ext4 -o ro,noload /dev/tas-verified /check || finish dm-ok-mount-failed
+    [ -e /check/init ] || finish dm-ok-init-missing
+    report handoff-android-init
+    printf '\n' > UDC
+    cd /
+    b umount /config
+    b umount /sys
+    b umount /proc
+    exec /bin/busybox env -i PATH=/sbin:/system/bin:/system/xbin /bin/busybox switch_root /check /init
+done
+finish dm-ok-device-missing
