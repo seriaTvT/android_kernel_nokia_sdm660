@@ -230,6 +230,12 @@ config ARCH_SDM630
 	  This enables support for the SDM630 chipset. If you do not
 	  wish to build a kernel that runs on this chipset, say 'N' here.
 
+config MACH_NOKIA_PL2
+	bool "Nokia 6.1 (PL2)"
+	depends on ARCH_SDM630
+	help
+	  Build the board device trees for the SDM630-based Nokia 6.1.
+
 config ARCH_SDM660
 	bool "Enable Support for Qualcomm Technologies, Inc. SDM660"
 	depends on ARCH_QCOM

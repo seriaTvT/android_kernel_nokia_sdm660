@@ -1,0 +1,9 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/dts-v1/;
+
+#include "sdm630-pl2.dtsi"
+
+/ {
+	model = "Nokia 6.1 (PL2 EVT 1.5 cost down)";
+	fih,hw-id = <3 1 3>;
+};

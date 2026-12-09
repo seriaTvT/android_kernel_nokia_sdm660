@@ -1,0 +1,45 @@
+Nokia 6.1 (PL2) bring-up
+=======================
+
+This branch targets the SDM630 Nokia 6.1 and uses the Nokia SDM660 4.19
+kernel from LineageOS. The initial board support is for headless boot
+diagnostics. Display, touch, battery profiles and the remaining peripherals
+still need to be brought up and tested.
+
+Build
+-----
+
+Use an Android Clang toolchain, and install the host OpenSSL development
+libraries with ENGINE support, pkg-config, flex, bison, bc and lz4.
+The initial build uses Android Clang r536225. With that toolchain's
+`bin` directory first in PATH, run from the kernel source root::
+
+  out="$PWD/out-pl2"
+  mkdir -p "$out"
+  export ARCH=arm64 LLVM=1 LLVM_IAS=1
+  scripts/kconfig/merge_config.sh -m -O "$out" \
+    arch/arm64/configs/vendor/sdm660-perf_defconfig \
+    arch/arm64/configs/vendor/nokia/nokia.config \
+    arch/arm64/configs/vendor/nokia/PL2.config
+  make O="$out" olddefconfig
+  make O="$out" -j"$(nproc)" Image.gz-dtb
+
+The kernel payload is `out-pl2/arch/arm64/boot/Image.gz-dtb`. The
+appended DTBs correspond to the four SDM630 variants in the 22.2 PL2
+boot image. These are the expected selector values in hexadecimal::
+
+  DTB suffix        qcom,msm-id  qcom,board-id  fih,hw-id
+  evt15             13e 0        8 0           3 1 2
+  preevt            13e 0        8 0           3 0 0
+  evt15-cd          13e 0        8 0           3 1 3
+  dvt               13e 0        8 0           3 2 0
+
+Both PMIC matches are preserved for each variant. The target exposes the
+eMMC controller at `soc/c0c4000.sdhci` and limits DWC3 to high-speed USB.
+The FIH memory windows are reserved at their stock addresses. A ramoops
+driver attachment and persistent log retention still need separate testing.
+
+For LineageOS 24.0 integration, the investigated PL2 and SDM660 common
+trees are at c9726f03e45f and 8918c603ddab respectively. The kernel
+payload needs a compatible ramdisk and must be tested on PL2 hardware
+before using it as a replacement boot image.

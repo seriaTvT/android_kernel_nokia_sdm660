@@ -451,6 +451,11 @@ sdm630-mtp.dtb \
         sda630-pm660a-qrd-hdk.dtb
 endif
 
+dtb-$(CONFIG_MACH_NOKIA_PL2) += sdm630-pl2-evt15.dtb \
+	sdm630-pl2-preevt.dtb \
+	sdm630-pl2-evt15-cd.dtb \
+	sdm630-pl2-dvt.dtb
+
 always		:= $(dtb-y)
 subdir-y	:= $(dts-dirs)
 clean-files    := *.dtb *.dtbo

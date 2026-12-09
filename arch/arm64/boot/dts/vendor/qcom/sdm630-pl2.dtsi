@@ -1,0 +1,83 @@
+// SPDX-License-Identifier: GPL-2.0-only
+/*
+ * Board data from the Nokia PL2 Linux 4.4 device trees.
+ * Copyright (c) 2017, The Linux Foundation. All rights reserved.
+ */
+
+#include "sdm630.dtsi"
+
+/ {
+	compatible = "qcom,sdm630-mtp", "qcom,sdm630", "qcom,mtp";
+	qcom,board-id = <8 0>;
+	qcom,pmic-id = <0x0001001b 0x0101011a 0 0>,
+		       <0x0001001b 0x0201011a 0 0>;
+
+	reserved-memory {
+		fih_nv@ac000000 {
+			compatible = "removed-dma-pool";
+			reg = <0 0xac000000 0 0x00800000>;
+			no-map;
+		};
+
+		fih_mem@ac800000 {
+			compatible = "removed-dma-pool";
+			reg = <0 0xac800000 0 0x00300000>;
+			no-map;
+		};
+
+		pstore_region@acb00000 {
+			compatible = "removed-dma-pool";
+			reg = <0 0xacb00000 0 0x00200000>;
+			no-map;
+		};
+	};
+};
+
+&firmware {
+	android {
+		boot_devices = "soc/c0c4000.sdhci";
+
+		/* Let the LineageOS ramdisk fstab select the vendor volume. */
+		fstab {
+			vendor {
+				status = "disabled";
+			};
+		};
+	};
+};
+
+&sdhc_1 {
+	vdd-supply = <&pm660l_l4>;
+	qcom,vdd-voltage-level = <2950000 2950000>;
+	qcom,vdd-current-level = <200 570000>;
+
+	vdd-io-supply = <&pm660_l8>;
+	qcom,vdd-io-always-on;
+	qcom,vdd-io-lpm-sup;
+	qcom,vdd-io-voltage-level = <1800000 1800000>;
+	qcom,vdd-io-current-level = <110 325000>;
+
+	pinctrl-names = "active", "sleep";
+	pinctrl-0 = <&sdc1_clk_on &sdc1_cmd_on &sdc1_data_on &sdc1_rclk_on>;
+	pinctrl-1 = <&sdc1_clk_off &sdc1_cmd_off &sdc1_data_off &sdc1_rclk_off>;
+	status = "okay";
+};
+
+&usb3 {
+	dwc3@a800000 {
+		maximum-speed = "high-speed";
+	};
+};
+
+/* PL2 panel data is needed before enabling the display. */
+&mdss_mdp {
+	status = "disabled";
+};
+
+&mdss_dsi {
+	status = "disabled";
+};
+
+&mdss_dp_ctrl {
+	status = "disabled";
+};
