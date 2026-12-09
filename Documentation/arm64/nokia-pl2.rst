@@ -80,3 +80,31 @@ A matching 4.4 ramoops reader boot image was built using the stock
 kernel and ramdisk. The reader uses the 4.19 memory address and size,
 console and record sizes, and ECC disabled. It has yet to be tested
 after a failed 4.19 handoff.
+
+TAS reference and PL2 community control
+---------------------------------------
+
+The Nokia X71 PVT recovery bring-up used the community
+`nokia-msm8998/android_kernel_nokia_sdm660_419` tree at
+``10365ae9e3163``. Its diagnostics identified Venus, camera and GPU
+initcalls and used a warm reset to read ramoops. The same initcall
+blacklist on this PL2 kernel did not make the userspace reboot probe
+return to fastboot. The matching 4.4 ramoops reader booted, registered
+the backend and found no retained records.
+
+The ``tools/boot/pl2-stage-probe.py`` helper constructs single-DVT
+temporary images from an ARM64 ``Image``, its ``System.map``, a DVT
+DTB, a diagnostic ramdisk and a known-good version 0 boot header.
+``do_basic_setup`` uses a PSCI reset and was followed by a prompt
+return to the installed 4.4 system. The reset reason was ambiguous.
+The later ``run_init_process`` probe requested a reboot to fastboot
+and the device instead returned to the installed system.
+
+The community repository also has a PL2-specific branch at
+``21247235cba7``. It branches before the current LineageOS kernel and
+has its own DVT device tree and framebuffer early console. A build
+with the official 22.2 ramdisk produced live output on the PL2
+screen. The log repeatedly reported IPA RX DMA mapping failures and
+SWIOTLB exhaustion. The 22.2 header passes ``swiotlb=1``, which sets
+the 4.19 pool to one allocation segment instead of the default pool.
+This parameter is absent from the LineageOS 24.0 board configuration.
