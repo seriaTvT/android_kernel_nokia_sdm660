@@ -158,3 +158,19 @@ combination to leave this temporary recovery for another fastboot
 test. This test verifies recovery on the community kernel. The
 official LineageOS 24.0 kernel branch still needs the equivalent
 board bring-up and validation.
+
+On a second temporary boot, ADB again reported the community 4.19
+version, SELinux enforcing, a configured UDC and matching boot
+slot hashes. Removing ``androidboot.quiescent=1`` from the boot header
+enabled the visible recovery UI. The display and physical keys work
+on the handset. Touch does not work with this build.
+
+The working 4.4 kernel registered the FocalTech driver at I2C
+``4-0038`` on this handset. In community 4.19 the device tree creates
+the same client, but ``CONFIG_TOUCHSCREEN_FTS`` is disabled and the
+driver's default chip and compatible string differ from PL2.
+``tools/boot/pl2-community-ft8716.patch`` targets community commit
+``21247235cba7``. It includes the recovery config change above and
+enables the matching FT8716 settings without automatic firmware
+upgrades. The test image built successfully. Touch registration
+and events remain to be confirmed on hardware.
