@@ -620,11 +620,19 @@ static void __init clean_rootfs(void)
 
 static int __initdata do_skip_initramfs;
 
+#ifdef CONFIG_INITRAMFS_IGNORE_SKIP_FLAG
+bool __ro_after_init initramfs_force_normal_boot;
+#endif
+
 static int __init skip_initramfs_param(char *str)
 {
 	if (*str)
 		return 0;
+#ifdef CONFIG_INITRAMFS_IGNORE_SKIP_FLAG
+	initramfs_force_normal_boot = true;
+#else
 	do_skip_initramfs = 1;
+#endif
 	return 1;
 }
 __setup("skip_initramfs", skip_initramfs_param);

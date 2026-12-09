@@ -1,12 +1,17 @@
 // SPDX-License-Identifier: GPL-2.0
 #include <linux/fs.h>
 #include <linux/init.h>
+#include <linux/initramfs.h>
 #include <linux/proc_fs.h>
 #include <linux/seq_file.h>
 
 static int cmdline_proc_show(struct seq_file *m, void *v)
 {
 	seq_puts(m, saved_command_line);
+#ifdef CONFIG_INITRAMFS_IGNORE_SKIP_FLAG
+	if (initramfs_force_normal_boot)
+		seq_puts(m, " androidboot.force_normal_boot=1");
+#endif
 	seq_putc(m, '\n');
 	return 0;
 }

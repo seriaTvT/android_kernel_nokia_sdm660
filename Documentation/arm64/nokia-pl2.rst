@@ -12,7 +12,7 @@ Build
 Use an Android Clang toolchain, and install the host OpenSSL development
 libraries with ENGINE support, pkg-config, flex, bison, bc and lz4.
 The initial build uses Android Clang r536225. With that toolchain's
-`bin` directory first in PATH, run from the kernel source root::
+``bin`` directory first in PATH, run from the kernel source root::
 
   out="$PWD/out-pl2"
   mkdir -p "$out"
@@ -24,7 +24,7 @@ The initial build uses Android Clang r536225. With that toolchain's
   make O="$out" olddefconfig
   make O="$out" -j"$(nproc)" Image.gz-dtb
 
-The kernel payload is `out-pl2/arch/arm64/boot/Image.gz-dtb`. The
+The kernel payload is ``out-pl2/arch/arm64/boot/Image.gz-dtb``. The
 appended DTBs correspond to the four SDM630 variants in the 22.2 PL2
 boot image. These are the expected selector values in hexadecimal::
 
@@ -35,9 +35,14 @@ boot image. These are the expected selector values in hexadecimal::
   dvt               13e 0        8 0           3 2 0
 
 Both PMIC matches are preserved for each variant. The target exposes the
-eMMC controller at `soc/c0c4000.sdhci` and limits DWC3 to high-speed USB.
+eMMC controller at ``soc/c0c4000.sdhci`` and limits DWC3 to high-speed USB.
 The FIH memory windows are reserved at their stock addresses. A ramoops
 driver attachment and persistent log retention still need separate testing.
+
+The PL2 configuration uses the ramdisk even when the bootloader passes
+``skip_initramfs``. This supplies Android init with
+``androidboot.force_normal_boot=1`` for a normal boot while preserving
+the recovery path when the bootloader omits the flag.
 
 For LineageOS 24.0 integration, the investigated PL2 and SDM660 common
 trees are at c9726f03e45f and 8918c603ddab respectively. The kernel

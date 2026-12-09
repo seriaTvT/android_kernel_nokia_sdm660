@@ -22,11 +22,17 @@
 #define _LINUX_INITRAMFS_H
 
 #include <linux/kconfig.h>
+#include <linux/types.h>
 
 #if IS_BUILTIN(CONFIG_BLK_DEV_INITRD)
 
 int __init default_rootfs(void);
 
+#endif
+
+#ifdef CONFIG_INITRAMFS_IGNORE_SKIP_FLAG
+/* The bootloader requested a normal Android boot. */
+extern bool initramfs_force_normal_boot;
 #endif
 
 #endif /* _LINUX_INITRAMFS_H */
