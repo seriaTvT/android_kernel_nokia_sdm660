@@ -73,7 +73,10 @@ the bootloader from PID 1, but the host did not see fastboot return
 automatically. The result does not distinguish a failure before
 userspace from a failure in the 4.19 restart path.
 
-A repacked 4.4 DVT-only control can check device-tree selection and
-image packaging with the stock kernel. A 4.4 kernel with a ramoops
-reader that matches the 4.19 record layout is needed to try recovering
-4.19 logs after the failed handoff.
+The repacked 4.4 DVT-only control with the same initramfs and original
+load addresses returned to fastboot without user input. This confirms
+the single-DTB packaging and the probe work with the stock kernel.
+A matching 4.4 ramoops reader boot image was built using the stock
+kernel and ramdisk. The reader uses the 4.19 memory address and size,
+console and record sizes, and ECC disabled. It has yet to be tested
+after a failed 4.19 handoff.
