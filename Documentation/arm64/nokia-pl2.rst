@@ -61,8 +61,19 @@ with ramoops enabled and fit the kernel-to-ramdisk spacing in the stock
 boot header. This second result means reducing the payload size alone
 did not restore USB enumeration.
 
-The next checks are to read pstore after a warm recovery and to
-temporarily boot the unmodified 22.2 image through the same fastboot
-path as a control. If the control boots and no pstore is available, an
-initramfs that requests a reboot to the bootloader from PID 1 can test
-whether the kernel reaches userspace independently of Android and USB.
+The unmodified official 22.2 boot image reached Android with
+``4.4.302-perf+`` through the same fastboot command. Allow more than
+30 seconds for this control. The installed custom 4.4 kernel reserves
+the pstore address but has no ramoops backend attached, so its empty
+pstore directory does not indicate whether 4.19 wrote any records.
+
+A DVT-only 4.19 test with a minimal initramfs also accepted the
+fastboot transfer. The initramfs was designed to request a reboot to
+the bootloader from PID 1, but the host did not see fastboot return
+automatically. The result does not distinguish a failure before
+userspace from a failure in the 4.19 restart path.
+
+A repacked 4.4 DVT-only control can check device-tree selection and
+image packaging with the stock kernel. A 4.4 kernel with a ramoops
+reader that matches the 4.19 record layout is needed to try recovering
+4.19 logs after the failed handoff.
