@@ -173,4 +173,10 @@ driver's default chip and compatible string differ from PL2.
 ``21247235cba7``. It includes the recovery config change above and
 enables the matching FT8716 settings without automatic firmware
 upgrades. The test image built successfully. Touch registration
-and events remain to be confirmed on hardware.
+was confirmed on two temporary boots. The I2C client bound
+to ``fts_ts``, and recovery exposed it as a third input device
+alongside ``qpnp_pon`` and ``gpio-keys``. The user confirmed touch
+and physical key operation in the recovery menu. The second boot
+also passed ADB, SELinux enforcing and both boot-slot hash checks.
+The touch build reused the authenticated recovery ramdisk and
+the interactive test command line.
