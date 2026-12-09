@@ -49,3 +49,20 @@ For LineageOS 24.0 integration, the investigated PL2 and SDM660 common
 trees are at c9726f03e45f and 8918c603ddab respectively. The kernel
 payload needs a compatible ramdisk and must be tested on PL2 hardware
 before using it as a replacement boot image.
+
+Initial DVT boot tests
+----------------------
+
+On the SDM630 DVT handset (FIH ID ``3 2 0``), the bootloader accepted
+both temporary boot images. USB disconnected during the handoff and
+ADB did not appear in the observation window. The first image used all
+four DTBs with the stock 22.2 ramdisk. The second used only the DVT DTB
+with ramoops enabled and fit the kernel-to-ramdisk spacing in the stock
+boot header. This second result means reducing the payload size alone
+did not restore USB enumeration.
+
+The next checks are to read pstore after a warm recovery and to
+temporarily boot the unmodified 22.2 image through the same fastboot
+path as a control. If the control boots and no pstore is available, an
+initramfs that requests a reboot to the bootloader from PID 1 can test
+whether the kernel reaches userspace independently of Android and USB.
