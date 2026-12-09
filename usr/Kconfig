@@ -38,8 +38,16 @@ config INITRAMFS_IGNORE_SKIP_FLAG
 	help
 	  Some Android A/B bootloaders mark a normal boot with skip_initramfs.
 	  For recovery-as-boot devices that need the same ramdisk in both
-	  modes, unpack the ramdisk and report androidboot.force_normal_boot=1
-	  in /proc/cmdline when the bootloader passes this flag.
+	  modes, unpack the ramdisk even when the bootloader passes this flag.
+
+config PROC_CMDLINE_APPEND_ANDROID_FORCE_NORMAL_BOOT
+	bool "Report skip_initramfs as a normal Android boot"
+	depends on INITRAMFS_IGNORE_SKIP_FLAG
+	default y
+	help
+	  Report androidboot.force_normal_boot=1 in /proc/cmdline when the
+	  bootloader passes skip_initramfs. Disable this for temporary
+	  recovery tests on bootloaders that pass the flag to fastboot boot.
 
 config INITRAMFS_ROOT_UID
 	int "User ID to map to 0 (user root)"

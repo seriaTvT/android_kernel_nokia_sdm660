@@ -1,9 +1,41 @@
 // SPDX-License-Identifier: GPL-2.0-only
 /dts-v1/;
 
+#include "sdm630.dtsi"
+#include "sdm630-mtp.dtsi"
 #include "sdm630-pl2.dtsi"
+#include "../fih/nokia/charger/charger-evt1.dtsi"
+#include "../fih/nokia/display/dsi-panel-fih-ft8716-1080p-video-pl2.dtsi"
+#include "../fih/nokia/misc/keypad.dtsi"
+#include "../fih/nokia/misc/sd-evb.dtsi"
+#include "../fih/nokia/touch/touch-focaltech8716.dtsi"
 
 / {
 	model = "Nokia 6.1 (PL2 DVT)";
 	fih,hw-id = <3 2 0>;
+};
+
+&mdss_mdp {
+	status = "okay";
+};
+
+&mdss_dsi {
+	status = "okay";
+};
+
+/* Leave reference-board peripherals off until PL2 variants are wired up. */
+&cci {
+	status = "disabled";
+};
+
+&i2c_6 {
+	/delete-node/ nq@28;
+};
+
+&ufsphy1 {
+	status = "disabled";
+};
+
+&ufs1 {
+	status = "disabled";
 };

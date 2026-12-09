@@ -2,9 +2,8 @@ Nokia 6.1 (PL2) bring-up
 =======================
 
 This branch targets the SDM630 Nokia 6.1 and uses the Nokia SDM660 4.19
-kernel from LineageOS. The initial board support is for headless boot
-diagnostics. Display, touch, battery profiles and the remaining peripherals
-still need to be brought up and tested.
+kernel from LineageOS. The DVT device tree targets the FT8716 display and
+touchscreen. The other board variants still use headless diagnostics.
 
 Build
 -----
@@ -180,3 +179,32 @@ and physical key operation in the recovery menu. The second boot
 also passed ADB, SELinux enforcing and both boot-slot hash checks.
 The touch build reused the authenticated recovery ramdisk and
 the interactive test command line.
+
+DVT recovery on the LineageOS kernel
+------------------------------------
+
+The DVT tree imports the FT8716 panel, touch, keypad, microSD and battery
+data from the community PL2 tree at ``21247235cba7``. It retains the PL2
+eMMC, high-speed USB, vendor fstab and ramoops configuration. The display
+uses MDSS framebuffer. The PL2 FocalTech configuration uses the FT8716
+chip IDs and disables automatic firmware upgrades. The R69338 panel and
+Goodix touchscreen remain to be validated on hardware with those parts.
+
+The PL2 fragment keeps normal Android boot as the default when the
+bootloader passes ``skip_initramfs``. To test recovery over
+``fastboot boot``, disable the cmdline translation in the test build
+after merging the config fragments::
+
+  scripts/config --file "$out/.config" -d PROC_CMDLINE_APPEND_ANDROID_FORCE_NORMAL_BOOT
+  make O="$out" olddefconfig
+  make O="$out" -j"$(nproc)" Image.gz-dtb
+  cat "$out/arch/arm64/boot/Image.gz" \
+    "$out/arch/arm64/boot/dts/vendor/qcom/sdm630-pl2-dvt.dtb" \
+    > "$out/Image.gz-dtb-pl2-dvt-recovery"
+
+Package the single-DTB payload with the compatible recovery ramdisk and
+version 0 boot header. Remove ``swiotlb=1`` and
+``androidboot.quiescent=1`` when repacking the official 22.2 header for
+this interactive recovery test. Verify the payload fits below the ramdisk
+load address before booting. The previous community test entries describe
+the on-device control for this test.

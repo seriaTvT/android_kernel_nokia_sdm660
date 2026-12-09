@@ -128,7 +128,11 @@
 /*
  * choose your ic chip type of focaltech
  */
+#ifdef CONFIG_MACH_NOKIA_PL2
+#define FTS_CHIP_TYPE   _FT8716
+#else
 #define FTS_CHIP_TYPE   _FT3518
+#endif
 
 /******************* Enables *********************/
 /*********** 1 to enable, 0 to disable ***********/
@@ -175,7 +179,12 @@
  * enable it when customer need control TP power
  * default: disable
  */
+#ifdef CONFIG_MACH_NOKIA_PL2
+/* The PL2 panel already controls the shared touch supply. */
+#define FTS_POWER_SOURCE_CUST_EN                0
+#else
 #define FTS_POWER_SOURCE_CUST_EN                1
+#endif
 
 /****************************************************/
 
@@ -183,7 +192,11 @@
 /*
  * auto upgrade
  */
+#ifdef CONFIG_MACH_NOKIA_PL2
+#define FTS_AUTO_UPGRADE_EN                     0
+#else
 #define FTS_AUTO_UPGRADE_EN                     1
+#endif
 
 /*
  * auto upgrade for lcd cfg

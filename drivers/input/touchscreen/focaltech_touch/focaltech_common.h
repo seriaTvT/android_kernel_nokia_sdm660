@@ -54,7 +54,11 @@
 #define FTS_CHIP_IDC            ((FTS_CHIP_TYPE & FLAGBIT(FLAG_IDC_BIT)) == FLAGBIT(FLAG_IDC_BIT))
 #define FTS_HID_SUPPORTTED      ((FTS_CHIP_TYPE & FLAGBIT(FLAG_HID_BIT)) == FLAGBIT(FLAG_HID_BIT))
 
+#if FTS_CHIP_TYPE == _FT8716
+#define FTS_CHIP_TYPE_MAPPING {{0x05, 0x87, 0x16, 0x87, 0x16, 0x87, 0xa6, 0x00, 0x00}}
+#else
 #define FTS_CHIP_TYPE_MAPPING {{0x81, 0x54, 0x52, 0x54, 0x52, 0x00, 0x00, 0x54, 0x5C}}
+#endif
 
 #define FILE_NAME_LENGTH                    128
 #define ENABLE                              1

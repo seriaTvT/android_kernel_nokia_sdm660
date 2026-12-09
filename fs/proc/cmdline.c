@@ -8,7 +8,7 @@
 static int cmdline_proc_show(struct seq_file *m, void *v)
 {
 	seq_puts(m, saved_command_line);
-#ifdef CONFIG_INITRAMFS_IGNORE_SKIP_FLAG
+#ifdef CONFIG_PROC_CMDLINE_APPEND_ANDROID_FORCE_NORMAL_BOOT
 	if (initramfs_force_normal_boot)
 		seq_puts(m, " androidboot.force_normal_boot=1");
 #endif
