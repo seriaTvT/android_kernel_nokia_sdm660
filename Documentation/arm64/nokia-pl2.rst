@@ -36,8 +36,9 @@ boot image. These are the expected selector values in hexadecimal::
 
 Both PMIC matches are preserved for each variant. The target exposes the
 eMMC controller at ``soc/c0c4000.sdhci`` and limits DWC3 to high-speed USB.
-The FIH memory windows are reserved at their stock addresses. A ramoops
-driver attachment and persistent log retention still need separate testing.
+The FIH memory windows are reserved at their stock addresses. Ramoops uses
+the 2 MiB pstore window for a 1 MiB console buffer and four 256 KiB crash
+records. Readback after a reboot still needs to be checked on hardware.
 
 The PL2 configuration uses the ramdisk even when the bootloader passes
 ``skip_initramfs``. This supplies Android init with
