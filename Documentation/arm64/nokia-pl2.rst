@@ -108,3 +108,19 @@ screen. The log repeatedly reported IPA RX DMA mapping failures and
 SWIOTLB exhaustion. The 22.2 header passes ``swiotlb=1``, which sets
 the 4.19 pool to one allocation segment instead of the default pool.
 This parameter is absent from the LineageOS 24.0 board configuration.
+
+Removing only ``swiotlb=1`` let the same community kernel and official
+22.2 ramdisk advance into the installed 22.2 Android userspace. The
+screen showed servicemanager, Keymaster and a SurfaceFlinger RenderEngine
+tombstone with ``output buffer not gpu writeable``. The later screen
+captures show the Android service failure loop instead of the IPA RX
+allocation errors. ADB still did not enumerate. The photos establish
+userspace execution on the community kernel but do not establish a
+complete Android boot or recovery startup.
+
+``tools/boot/pl2-hardware-probe.sh`` can be packaged as ``/init`` with
+a static ARM BusyBox at ``/bin/busybox``. It reports PID 1, eMMC
+size, reads the first sector of each boot slot into ``/dev/null``,
+and reports USB gadget controller state to ``/dev/kmsg``.
+Use the community DVT DTB's framebuffer early console to read the
+results when ADB is unavailable.
