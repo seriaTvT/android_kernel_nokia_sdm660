@@ -124,3 +124,37 @@ size, reads the first sector of each boot slot into ``/dev/null``,
 and reports USB gadget controller state to ``/dev/kmsg``.
 Use the community DVT DTB's framebuffer early console to read the
 results when ADB is unavailable.
+
+Community 4.19 recovery milestone
+---------------------------------
+
+The community DVT kernel at ``21247235cba7`` booted Lineage Recovery
+on the PL2 over ``fastboot boot``. This test used the official
+22.2 recovery ramdisk, a single DVT DTB and the stock version 0
+boot header. Remove ``swiotlb=1`` from the header command line.
+In the community tree, disable
+``CONFIG_PROC_CMDLINE_APPEND_ANDROID_FORCE_NORMAL_BOOT`` while
+keeping ``CONFIG_INITRAMFS_IGNORE_SKIP_FLAG=y``. Move the local
+``proc_command_line_tail`` declaration into the corresponding
+conditional block in ``fs/proc/cmdline.c`` to build with that
+option disabled.
+
+For ADB, ``tools/boot/pl2-recovery-ramdisk.py`` replaces the stock
+``/adb_keys`` symlink with one supplied host public key and selects
+the ``a800000.dwc3`` gadget controller at boot. This preparation is
+local to the temporary boot image.
+
+The verified recovery shell reported ``4.19.325-cip131-st15-perf``
+with SELinux enforcing, FIH hardware ID ``3 2 0`` and the UDC in
+``configured`` state. The HS400 Enhanced Strobe eMMC exposed both
+boot slots, which matched the SHA-256 of the 4.4 backups. With
+slot ``_b`` active, ``system_b`` and ``vendor_b`` were mounted using
+``ro,noload``, read for Android 15 version metadata and unmounted.
+The temporary recovery did not write the boot slots.
+
+The community PL2 branch carries a debug change that maps
+``reboot bootloader`` to recovery. Use the hardware bootloader key
+combination to leave this temporary recovery for another fastboot
+test. This test verifies recovery on the community kernel. The
+official LineageOS 24.0 kernel branch still needs the equivalent
+board bring-up and validation.
