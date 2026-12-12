@@ -50,10 +50,14 @@ struct media_entity_notify {
  * struct media_device_ops - Media device operations
  * @link_notify: Link state change notification callback. This callback is
  *		 called with the graph_mutex held.
+ * @legacy_entity_desc: Optional callback to provide driver-specific fields
+ *		 for MEDIA_IOC_ENUM_ENTITIES. Called with graph_mutex held.
  */
 struct media_device_ops {
 	int (*link_notify)(struct media_link *link, u32 flags,
 			   unsigned int notification);
+	void (*legacy_entity_desc)(struct media_entity *entity,
+				   struct media_entity_desc *desc);
 };
 
 /**

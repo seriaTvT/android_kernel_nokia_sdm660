@@ -144,6 +144,9 @@ static long media_device_enum_entities(struct media_device *mdev, void *arg)
 
 	memcpy(&entd->raw, &ent->info, sizeof(ent->info));
 
+	if (mdev->ops && mdev->ops->legacy_entity_desc)
+		mdev->ops->legacy_entity_desc(ent, entd);
+
 	return 0;
 }
 

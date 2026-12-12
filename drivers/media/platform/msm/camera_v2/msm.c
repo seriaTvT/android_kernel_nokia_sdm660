@@ -1328,6 +1328,39 @@ static const struct file_operations logsync_fops = {
 		.write = write_logsync,
 };
 
+#if defined(CONFIG_MEDIA_CONTROLLER)
+static void msm_camera_legacy_entity_desc(struct media_entity *entity,
+					  struct media_entity_desc *desc)
+{
+	if (is_media_entity_v4l2_video_device(entity)) {
+		desc->group_id = 2; /* Legacy QCAMERA_VNODE_GROUP_ID. */
+		return;
+	}
+
+	if (!is_media_entity_v4l2_subdev(entity) ||
+	    entity->function < MSM_CAMERA_SUBDEV_BASE ||
+	    entity->function > MSM_CAMERA_SUBDEV_LASER_LED)
+		return;
+
+	/* CSID and BUF_MNGR swapped identifiers in the newer camera stack. */
+	switch (entity->function) {
+	case MSM_CAMERA_SUBDEV_CSID:
+		desc->group_id = 1;
+		break;
+	case MSM_CAMERA_SUBDEV_BUF_MNGR:
+		desc->group_id = 13;
+		break;
+	default:
+		desc->group_id = entity->function - MSM_CAMERA_SUBDEV_BASE;
+		break;
+	}
+}
+
+const struct media_device_ops msm_camera_legacy_media_ops = {
+	.legacy_entity_desc = msm_camera_legacy_entity_desc,
+};
+#endif
+
 static int msm_probe(struct platform_device *pdev)
 {
 	struct msm_video_device *pvdev = NULL;
@@ -1362,6 +1395,8 @@ static int msm_probe(struct platform_device *pdev)
 		goto mdev_fail;
 	}
 	media_device_init(msm_v4l2_dev->mdev);
+	if (IS_ENABLED(CONFIG_MACH_NOKIA_PL2))
+		msm_v4l2_dev->mdev->ops = &msm_camera_legacy_media_ops;
 	strlcpy(msm_v4l2_dev->mdev->model, MSM_CONFIGURATION_NAME,
 			sizeof(msm_v4l2_dev->mdev->model));
 	msm_v4l2_dev->mdev->dev = &(pdev->dev);

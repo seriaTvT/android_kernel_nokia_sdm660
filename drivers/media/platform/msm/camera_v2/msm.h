@@ -44,6 +44,7 @@
 #define CAMERA_ENABLE_PC_LATENCY PM_QOS_DEFAULT_VALUE
 
 extern bool is_daemon_status;
+extern const struct media_device_ops msm_camera_legacy_media_ops;
 
 struct msm_video_device {
 	struct video_device *vdev;
