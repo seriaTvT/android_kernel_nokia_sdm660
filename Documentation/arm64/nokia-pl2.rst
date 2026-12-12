@@ -410,7 +410,16 @@ A temporary boot confirmed that it could share the stock 8 MiB FIH NV
 region with the modem. Both the combined hardware test and the test
 using the original DVT peripherals with only the NV phandle added
 reset before Android reported boot completion. The handset returned
-to the installed kernel and the desktop. Use the modem's SMEM failure
-reason for the next test. Playback, recording, camera capture, first
-unblank touch and Bluetooth pairing are still unverified on the new
-kernel.
+to the installed kernel and the desktop.
+
+A follow-up temporary boot used the DVT camera, audio and touch
+changes with the NV assignment disabled. The FT8716 logged successful
+initialization on the first unblank. The PL2 internal sound card
+registered as ``card0``, and the audio HAL loaded its calibration
+files. The camera HAL opened the sensor initialization subdevice,
+then reported zero available cameras. The modem failed to provide a
+reason through SMEM item 421. After the reset, the installed Android
+reported a modem subsystem restart panic and reached the desktop.
+Playback, recording, camera capture, touch input before the first
+screen power cycle and Bluetooth pairing still need functional
+validation.
