@@ -348,6 +348,12 @@ The metadata must describe the ``system`` and ``vendor`` block
 devices and the ``odm``, ``product``, ``system``, ``system_ext``
 and ``vendor`` logical partitions.
 
+The corrected OTA, SHA-256
+``cdbd568a3310f89ef51a2834fcf087961aa91173966645a55a0e70aa9c1095df``,
+passed these checks. ``lpunpack`` also recovered all five filesystems
+from the two physical images, including the ``system_ext`` extents
+split across them.
+
 Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,
 ``vendor_a`` and ``logdump`` were checked against device hashes.
@@ -363,5 +369,20 @@ BPF backports and shares the BPF core tree, arm64 JIT, network filter
 implementation and UAPI with the official SM8250 4.19 reference.
 Recovery also verified BPF ring buffer and device hash map creation,
 socket storage with BTF, and successful loading of an unattached
-cgroup SKB program on the device. Networking and Android service
-startup still need a full boot test.
+cgroup SKB program on the device.
+
+The corrected OTA was sideloaded to slot A on the DVT handset after
+formatting ``/data`` and ``/metadata`` in recovery. Slot A recovery read
+the installed dynamic partition table. The written payload ranges
+matched the three signed partition hashes, and full SHA-256 sums of
+the three slot B partitions matched the pre-installation backups.
+
+Android on slot A completed setup and a subsequent normal reboot.
+ADB reported ``sys.boot_completed=1``, Android 17 (API 37),
+``4.19.325-cip136-st20-perf-g507bea78c63d``, SELinux enforcing and
+file-based encryption. Touch and physical buttons worked in Android.
+SurfaceFlinger, vold, netd and the audio and camera service processes
+started. Enabling Wi-Fi failed because the vendor HAL could not open
+``/dev/wlan``. The shipped kernel config had ``CONFIG_QCA_CLD_WLAN``
+disabled, and ``wlan0`` did not appear. Radio, Bluetooth, audio
+playback and camera capture still require functional testing.
