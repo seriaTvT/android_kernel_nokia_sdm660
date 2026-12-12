@@ -318,6 +318,18 @@ update with only ``boot``, ``system`` and ``vendor`` operations.
 The ABL, XBL, modem, Keymaster, TZ and DSP image bytes already
 match the 24.0 vendor images on both slots of the test handset.
 
+The reference ``build/make`` revision (``90d006387398``) can omit
+the original block maps from full OTA target files. Apply
+``tools/boot/pl2-retrofit-optional-maps.patch`` to ``build/make``
+so the retrofit packager removes a block map only when it exists.
+
+The 24.0 test package built successfully with the WCD9xxx interrupt
+fix. ZIP integrity, SDK 37, the retrofit flag and a full A/B payload
+were checked. The partition list was ``boot``, ``system`` and
+``vendor``, with no postinstall operations or OTA wipe flag.
+The package SHA-256 was
+``a55fd1c3f9b79216b1c841b72ef7d23a57f5d2d74e1abec7dcd541588b04f7e3``.
+
 Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,
 ``vendor_a`` and ``logdump`` were checked against device hashes.

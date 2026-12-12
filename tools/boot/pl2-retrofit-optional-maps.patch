@@ -1,0 +1,21 @@
+diff --git a/tools/releasetools/ota_from_target_files.py b/tools/releasetools/ota_from_target_files.py
+index aaace2b..f954402 100755
+--- a/tools/releasetools/ota_from_target_files.py
++++ b/tools/releasetools/ota_from_target_files.py
+@@ -759,10 +759,15 @@ def GetTargetFilesZipForRetrofitDynamicPartitions(input_file,
+ 
+   # Remove the existing partition images as well as the map files.
+   to_delete += list(replace.values())
+-  to_delete += ['IMAGES/{}.map'.format(dev) for dev in super_block_devices]
+   for item in to_delete:
+     os.unlink(os.path.join(input_file, item))
+ 
++  # Full OTA target files can omit block maps.
++  for dev in super_block_devices:
++    path = os.path.join(input_file, 'IMAGES/{}.map'.format(dev))
++    if os.path.exists(path):
++      os.unlink(path)
++
+   # Write super_{foo}.img as {foo}.img.
+   for src, dst in replace.items():
+     assert DoesInputFileContain(input_file, src), \
