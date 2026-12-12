@@ -318,17 +318,35 @@ update with only ``boot``, ``system`` and ``vendor`` operations.
 The ABL, XBL, modem, Keymaster, TZ and DSP image bytes already
 match the 24.0 vendor images on both slots of the test handset.
 
-The reference ``build/make`` revision (``90d006387398``) can omit
-the original block maps from full OTA target files. Apply
-``tools/boot/pl2-retrofit-optional-maps.patch`` to ``build/make``
-so the retrofit packager removes a block map only when it exists.
+Apply ``tools/boot/pl2-retrofit-ota.patch`` to the reference
+``build/make`` revision (``90d006387398``). Full OTA target files can
+omit block maps. The retrofit packager must also expand sparse
+``OTA/super_*.img`` images before passing them to the payload generator,
+which writes physical block-device bytes.
 
-The 24.0 test package built successfully with the WCD9xxx interrupt
-fix. ZIP integrity, SDK 37, the retrofit flag and a full A/B payload
-were checked. The partition list was ``boot``, ``system`` and
-``vendor``, with no postinstall operations or OTA wipe flag.
-The package SHA-256 was
-``a55fd1c3f9b79216b1c841b72ef7d23a57f5d2d74e1abec7dcd541588b04f7e3``.
+The first 24.0 test package, SHA-256
+``a55fd1c3f9b79216b1c841b72ef7d23a57f5d2d74e1abec7dcd541588b04f7e3``,
+installed to slot A and booted recovery. Android rebooted to fastboot.
+The installed ``system_a`` and ``vendor_a`` matched the payload hashes
+but retained Android sparse headers. As a result, first-stage mount
+could not read the logical partition table from ``system_a``.
+
+Before sideloading, verify the ZIP, SDK 37, the retrofit flag and a
+full A/B payload containing only ``boot``, ``system`` and ``vendor``,
+with no postinstall operations or OTA wipe flag. Extract the two
+physical images from the signed ZIP and check their raw sizes and
+logical partition table. With the Android host tools on ``PATH``::
+
+  unzip -p "$ota" payload.bin > "$work/payload.bin"
+  ota_extractor --payload="$work/payload.bin" \
+    --partitions=system,vendor --output_dir="$work"
+  test "$(stat -c %s "$work/system.img")" = 3221225472
+  test "$(stat -c %s "$work/vendor.img")" = 1073741824
+  lpdump --all "$work/system.img"
+
+The metadata must describe the ``system`` and ``vendor`` block
+devices and the ``odm``, ``product``, ``system``, ``system_ext``
+and ``vendor`` logical partitions.
 
 Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,

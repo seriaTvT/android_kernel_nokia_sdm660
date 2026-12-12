@@ -1,8 +1,7 @@
 diff --git a/tools/releasetools/ota_from_target_files.py b/tools/releasetools/ota_from_target_files.py
-index aaace2b..f954402 100755
 --- a/tools/releasetools/ota_from_target_files.py
 +++ b/tools/releasetools/ota_from_target_files.py
-@@ -759,10 +759,15 @@ def GetTargetFilesZipForRetrofitDynamicPartitions(input_file,
+@@ -759,17 +759,26 @@
  
    # Remove the existing partition images as well as the map files.
    to_delete += list(replace.values())
@@ -10,12 +9,25 @@ index aaace2b..f954402 100755
    for item in to_delete:
      os.unlink(os.path.join(input_file, item))
  
+-  # Write super_{foo}.img as {foo}.img.
 +  # Full OTA target files can omit block maps.
 +  for dev in super_block_devices:
 +    path = os.path.join(input_file, 'IMAGES/{}.map'.format(dev))
 +    if os.path.exists(path):
 +      os.unlink(path)
 +
-   # Write super_{foo}.img as {foo}.img.
++  # Payload generation needs the exact bytes to write to the block devices.
    for src, dst in replace.items():
      assert DoesInputFileContain(input_file, src), \
+         'Missing {} in {}; {} cannot be written'.format(src, input_file, dst)
+     source_path = os.path.join(input_file, *src.split("/"))
+     target_path = os.path.join(input_file, *dst.split("/"))
+-    os.rename(source_path, target_path)
++    if common.IsSparseImage(source_path):
++      common.UnsparseImage(source_path, target_path)
++      os.unlink(source_path)
++    else:
++      os.rename(source_path, target_path)
+ 
+   # Write new ab_partitions.txt file
+   new_ab_partitions = os.path.join(input_file, AB_PARTITIONS)
