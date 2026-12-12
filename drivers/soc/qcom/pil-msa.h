@@ -27,6 +27,7 @@ struct modem_data {
 	bool crash_shutdown;
 	u32 pas_id;
 	bool ignore_errors;
+	bool fih_nv_shared;
 	struct completion stop_ack;
 	void __iomem *rmb_base;
 	struct clk *xo;

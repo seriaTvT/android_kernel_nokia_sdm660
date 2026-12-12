@@ -11,7 +11,7 @@
 		       <0x0001001b 0x0201011a 0 0>;
 
 	reserved-memory {
-		fih_nv@ac000000 {
+		fih_nv: fih_nv@ac000000 {
 			compatible = "removed-dma-pool";
 			reg = <0 0xac000000 0 0x00800000>;
 			no-map;
@@ -31,6 +31,10 @@
 			console-size = <0x100000>;
 		};
 	};
+};
+
+&pil_modem {
+	fih,nv-memory-region = <&fih_nv>;
 };
 
 &firmware {

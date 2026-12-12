@@ -87,6 +87,9 @@ Optional properties:
 - qcom,override-acc-1: Override the default ACC settings with this value if present.
 - qcom,minidump-id: Unique id for each subsystem
 - qcom,reset-clk: Enable clock after MSS restart
+- fih,nv-memory-region: Phandle to the FIH modem NV reserved-memory node.
+  The node must be marked no-map. Linux shares it with the modem before
+  loading the MBA.
 
 One child node to represent the MBA image may be specified, when the MBA image
 needs to be loaded in a specifically carved out memory region.
