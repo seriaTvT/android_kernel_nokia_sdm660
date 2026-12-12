@@ -1342,6 +1342,8 @@ static void msm_camera_legacy_entity_desc(struct media_entity *entity,
 	    entity->function > MSM_CAMERA_SUBDEV_LASER_LED)
 		return;
 
+	desc->type = MEDIA_ENT_F_V4L2_SUBDEV_UNKNOWN;
+
 	/* CSID and BUF_MNGR swapped identifiers in the newer camera stack. */
 	switch (entity->function) {
 	case MSM_CAMERA_SUBDEV_CSID:
