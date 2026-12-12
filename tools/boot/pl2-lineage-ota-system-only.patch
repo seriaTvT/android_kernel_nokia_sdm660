@@ -1,0 +1,8 @@
+diff --git a/BoardConfig.mk b/BoardConfig.mk
+--- a/BoardConfig.mk
++++ b/BoardConfig.mk
+@@ -44,1 +44,4 @@
+ include vendor/nokia/PL2/BoardConfigVendor.mk
++
++# Keep existing firmware for the PL2 retrofit boot test.
++AB_OTA_PARTITIONS := $(filter boot odm system system_ext product vendor,$(AB_OTA_PARTITIONS))

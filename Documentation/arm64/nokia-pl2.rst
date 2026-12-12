@@ -306,9 +306,12 @@ system and vendor partitions on both slots. The 24.0 device tree
 uses retrofit dynamic partitions. It places metadata for the logical
 partitions on the physical system partition of each slot. Build the
 regular ROM with ``m bacon`` and the first-install retrofit package
-with ``m otardppackage``. The first-install OTA should identify itself
-as a retrofit package and carry images for the physical system and
-vendor partitions.
+with ``m otardppackage``. The stock PL2 vendor configuration also adds
+firmware partitions to OTA payloads. For a first-boot test on the
+existing firmware, apply ``tools/boot/pl2-lineage-ota-system-only.patch``
+to ``device/nokia/PL2`` before building the retrofit package.
+Inspect the generated payload to confirm that it is a full retrofit
+update with only ``boot``, ``system`` and ``vendor`` operations.
 
 Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,
