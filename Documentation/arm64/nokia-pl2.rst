@@ -226,3 +226,46 @@ The verified single-DVT payload was 16,677,425 bytes, leaving
 17,537,656 bytes and exceeds that gap. Use the single DVT for
 the next temporary recovery test. Packaging all four variants and
 booting a matching LineageOS 24.0 ramdisk still need validation.
+
+LineageOS 24.0 recovery build
+-----------------------------
+
+``tools/boot/pl2-4.19.xml`` pins the PL2, Nokia SDM660 common, Samsung
+NFC and vendor projects, and the kernel validated above. Copy it to
+``.repo/local_manifests/`` in a LineageOS 24.0 checkout and sync its six
+project paths. The reference build used Android 17.0.0_r1, release
+configuration ``cp2a`` and the ``userdebug`` variant.
+
+On the reference build server, a symlink named ``out-pl2`` in the
+checkout points to its output directory on an SSD. Set ``OUT_DIR`` to
+the relative symlink name. The tested Soong version rejects absolute
+output paths during module analysis. Use the physical source directory
+when the checkout itself is accessed through a symlink.
+
+The reference ``vendor/lineage`` revision (``ccd5973``) uses a sandbox
+rule that omits the scripts and bionic tools used by 4.19 and only copies
+declared output files. Apply ``tools/boot/pl2-lineage-vendor-kbuild.patch``
+to that project. It lets the kernel header generator keep the full
+exported include tree, tracks Kbuild inputs and passes absolute output
+paths to Kbuild when the Android output directory is relative.
+
+Run from the Android source root in Bash::
+
+  cd -P .
+  export OUT_DIR=out-pl2
+  export SOONG_NINJA=ninja SOONG_INCREMENTAL_ANALYSIS=false
+  source build/envsetup.sh
+  breakfast PL2 userdebug
+  m -j20 bootimage
+
+The PL2 product uses recovery-as-boot. The build output is
+``out-pl2/target/product/PL2/boot.img``. The reference build completed
+with the four DTBs and a legacy LZ4 recovery ramdisk. Its 17,516,724-byte
+kernel payload exceeded the existing load-address gap by 772,276 bytes.
+
+For the initial 24.0 recovery test, pair the verified single-DVT
+recovery kernel with the 24.0 ramdisk and boot header. Use
+``tools/boot/pl2-recovery-ramdisk.py`` with the host's ADB public key and
+``lz4`` installed. The repacked kernel and DTB leave 67,023 bytes before
+the ramdisk load address. Keep the authenticated image local to the
+test host.

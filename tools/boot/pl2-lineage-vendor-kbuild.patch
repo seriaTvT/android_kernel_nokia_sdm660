@@ -1,0 +1,70 @@
+diff --git a/build/soong/Android.bp b/build/soong/Android.bp
+index 237f7aa..18024ba 100644
+--- a/build/soong/Android.bp
++++ b/build/soong/Android.bp
+@@ -20,6 +20,8 @@ bootstrap_go_package {
+ 
+ lineage_generator {
+     name: "generated_kernel_includes",
++    // Kbuild headers_install generates an output tree, including unlisted files.
++    local_output_tree: true,
+ 
+     // The headers make command
+     cmd: "set -e; " +
+@@ -48,6 +50,12 @@ lineage_generator {
+     dep_root: "$(TARGET_KERNEL_SOURCE)",
+     dep_files: [
+         "Makefile",
++        "arch/$(KERNEL_ARCH)/Makefile",
++        "scripts/Makefile*",
++        "scripts/*.include",
++        "scripts/*.sh",
++        "scripts/basic/*",
++        "scripts/unifdef.c",
+         "include/**/*",
+         "arch/$(KERNEL_ARCH)/include/**/*",
+         "techpack/audio/include/**/*",
+diff --git a/build/soong/generator/generator.go b/build/soong/generator/generator.go
+index c70ef5f..5ed34ae 100644
+--- a/build/soong/generator/generator.go
++++ b/build/soong/generator/generator.go
+@@ -66,6 +66,9 @@ type generatorProperties struct {
+ 	// Local file that is used as the tool
+ 	Tool_files []string
+ 
++	// Preserve an output tree when a generator emits unlisted files.
++	Local_output_tree bool
++
+ 	// List of directories to export as headers
+ 	Export_include_dirs []string
+ 
+@@ -261,8 +264,10 @@ func (g *Module) GenerateAndroidBuildActions(ctx android.ModuleContext) {
+ 	genDir := android.PathForModuleGen(ctx)
+ 	manifestPath := android.PathForModuleOut(ctx, "generator.sbox.textproto")
+ 
+-	// Use a RuleBuilder to create a rule that runs the command inside an sbox sandbox.
+-	rule := android.NewRuleBuilder(pctx, ctx).Sbox(genDir, manifestPath)
++	rule := android.NewRuleBuilder(pctx, ctx)
++	if !g.properties.Local_output_tree {
++		rule.Sbox(genDir, manifestPath)
++	}
+ 
+ 	rule.Command().
+ 		Text(rawCommand).
+diff --git a/config/BoardConfigKernel.mk b/config/BoardConfigKernel.mk
+index 66f10f0..53a218a 100644
+--- a/config/BoardConfigKernel.mk
++++ b/config/BoardConfigKernel.mk
+@@ -215,10 +215,9 @@ ifneq ($(TARGET_KERNEL_ADDITIONAL_FLAGS),)
+ endif
+ 
+ # Set the out dir for the kernel's O= arg
+-# This needs to be an absolute path, so only set this if the standard out dir isn't used
+-OUT_DIR_PREFIX := $(shell echo $(OUT_DIR) | sed -e 's|/target/.*$$||g')
++# Prefix relative output paths because Kbuild runs from the kernel tree.
+ KERNEL_BUILD_OUT_PREFIX :=
+-ifeq ($(OUT_DIR_PREFIX),out)
++ifeq ($(filter /%,$(OUT_DIR)),)
+     KERNEL_BUILD_OUT_PREFIX := $(BUILD_TOP)/
+ endif
+ 

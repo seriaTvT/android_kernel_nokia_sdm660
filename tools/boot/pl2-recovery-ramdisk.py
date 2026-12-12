@@ -5,10 +5,12 @@
 import argparse
 import gzip
 from pathlib import Path
+import subprocess
 
 
 INIT_RC = b"system/etc/init/hw/init.rc"
 ADB_KEYS = b"adb_keys"
+LZ4_LEGACY_MAGIC = b"\x02\x21\x4c\x18"
 ADB_INIT = (
     b"\non boot\n"
     b"    setprop sys.usb.controller a800000.dwc3\n"
@@ -66,7 +68,7 @@ def patch_archive(source, public_key):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("ramdisk", type=Path, help="original gzip ramdisk")
+    parser.add_argument("ramdisk", type=Path, help="original gzip or legacy LZ4 ramdisk")
     parser.add_argument("public_key", type=Path, help="authorized host adbkey.pub")
     parser.add_argument("output", type=Path)
     args = parser.parse_args()
@@ -74,9 +76,18 @@ def main():
     key = args.public_key.read_bytes().strip()
     if not key or len(key.splitlines()) != 1:
         parser.error("provide a single ADB public key")
-    source = gzip.decompress(args.ramdisk.read_bytes())
+    compressed = args.ramdisk.read_bytes()
+    legacy_lz4 = compressed.startswith(LZ4_LEGACY_MAGIC)
+    if legacy_lz4:
+        source = subprocess.check_output(["lz4", "-dc"], input=compressed)
+    else:
+        source = gzip.decompress(compressed)
     ramdisk = patch_archive(source, key + b"\n")
-    args.output.write_bytes(gzip.compress(ramdisk, compresslevel=9, mtime=0))
+    if legacy_lz4:
+        ramdisk = subprocess.check_output(["lz4", "-l", "-12", "-c"], input=ramdisk)
+    else:
+        ramdisk = gzip.compress(ramdisk, compresslevel=9, mtime=0)
+    args.output.write_bytes(ramdisk)
 
 
 if __name__ == "__main__":
