@@ -296,7 +296,10 @@ The live DVT device tree had no trigger type for the WCD9xxx
 audio interrupt. The codec driver requests a high-level interrupt.
 A temporary DVT image setting the type to ``IRQ_TYPE_LEVEL_HIGH``
 removed the GIC warning and retained display, touch registration
-and ADB. Audio playback still needs testing under Android.
+and ADB. A follow-up temporary boot with all four rebuilt DTBs
+selected DVT, applied the level-high setting and retained the same
+recovery behavior. Both boot-slot hashes still matched the backups.
+Audio playback still needs testing under Android.
 
 Full system migration
 ---------------------
@@ -312,6 +315,8 @@ existing firmware, apply ``tools/boot/pl2-lineage-ota-system-only.patch``
 to ``device/nokia/PL2`` before building the retrofit package.
 Inspect the generated payload to confirm that it is a full retrofit
 update with only ``boot``, ``system`` and ``vendor`` operations.
+The ABL, XBL, modem, Keymaster, TZ and DSP image bytes already
+match the 24.0 vendor images on both slots of the test handset.
 
 Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,
@@ -324,4 +329,7 @@ The 24.0 device tree already sets ``ro.bpf.kver_override=5.10.239``
 for the upstream LineageOS BPF loader. The PL2 4.19 kernel contains the
 BPF backports and shares the BPF core tree, arm64 JIT, network filter
 implementation and UAPI with the official SM8250 4.19 reference.
-Networking and Android service startup still need a full boot test.
+Recovery also verified BPF ring buffer and device hash map creation,
+socket storage with BTF, and successful loading of an unattached
+cgroup SKB program on the device. Networking and Android service
+startup still need a full boot test.
