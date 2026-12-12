@@ -208,3 +208,21 @@ version 0 boot header. Remove ``swiotlb=1`` and
 this interactive recovery test. Verify the payload fits below the ramdisk
 load address before booting. The previous community test entries describe
 the on-device control for this test.
+
+The DVT changes in ``32fac4425526`` booted into the LineageOS 22.2
+recovery ramdisk over fastboot. The device identified the FT8716 panel
+through MDSS and bound the touchscreen at I2C ``4-0038`` to ``fts_ts``.
+The recovery menu responded to touch and physical keys. ADB worked with
+SELinux enforcing, and the kernel registered the ramoops backend.
+Both boot-slot SHA-256 hashes matched the pre-test backups. The active
+``system_b`` and ``vendor_b`` partitions mounted with ``ro,noload`` and
+reported Android 15. The kernel logged a GIC interrupt-translation
+warning during platform discovery, and recovery continued.
+
+With the existing version 0 header the kernel load address is
+``0x00008000`` and the ramdisk load address is ``0x01000000``.
+The verified single-DVT payload was 16,677,425 bytes, leaving
+67,023 bytes before the ramdisk. The build with all four DTBs was
+17,537,656 bytes and exceeds that gap. Use the single DVT for
+the next temporary recovery test. Packaging all four variants and
+booting a matching LineageOS 24.0 ramdisk still need validation.
