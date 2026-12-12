@@ -262,6 +262,8 @@ The PL2 product uses recovery-as-boot. The build output is
 ``out-pl2/target/product/PL2/boot.img``. The reference build completed
 with the four DTBs and a legacy LZ4 recovery ramdisk. Its 17,516,724-byte
 kernel payload exceeded the existing load-address gap by 772,276 bytes.
+The successful incremental build took 11 minutes 47 seconds and used
+about 24 GiB of SSD output space.
 
 For the initial 24.0 recovery test, pair the verified single-DVT
 recovery kernel with the 24.0 ramdisk and boot header. Use
@@ -269,3 +271,14 @@ recovery kernel with the 24.0 ramdisk and boot header. Use
 ``lz4`` installed. The repacked kernel and DTB leave 67,023 bytes before
 the ramdisk load address. Keep the authenticated image local to the
 test host.
+
+The single-DVT test booted over fastboot and reported
+``24.0-20261212-UNOFFICIAL-PL2``, Android 17 (API 37) and
+kernel ``4.19.325-cip136-st20-perf``. The recovery menu displayed
+normally and responded to touch and physical keys. ADB reported
+SELinux enforcing, an active USB gadget, the FT8716 panel and an
+``fts_ts`` binding at I2C ``4-0038``. Both boot-slot hashes matched
+the backups. The active Android 15 system and vendor partitions
+could be read using ``ro,noload``. The GIC interrupt-translation
+warning was still present. The test covers recovery on DVT.
+The four-DTB boot image and full Android startup still need validation.
