@@ -13,6 +13,8 @@ Required properties:
  - focaltech,display-coords 	: display resolution in pixels. A four tuple consisting of minX, minY, maxX and maxY.
 
 Optional properties:
+ - focaltech,reset-on-first-unblank: reset the controller once after the
+   display's first unblank when the controller probed before panel power-up
  - focaltech,have-key		: specify if virtual keys are supported
  - focaltech,key-number		: number of keys
  - focaltech,keys		: virtual key codes mapping to the coords

@@ -8,6 +8,7 @@
 		interrupts = <67 0x02>;
 		focaltech,reset-gpio = <&tlmm 66 0x01>;
 		focaltech,irq-gpio = <&tlmm 67 0x02>;
+		focaltech,reset-on-first-unblank;
 		focaltech,max-touch-number = <10>;
 		focaltech,display-coords = <0 0 1080 1920>;
 	};

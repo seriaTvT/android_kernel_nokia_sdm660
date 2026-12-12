@@ -1382,6 +1382,8 @@ static int fts_ts_probe_entry(struct fts_ts_data *ts_data)
 		ret = fts_parse_dt(ts_data->dev, ts_data->pdata);
 		if (ret)
 			FTS_ERROR("device-tree parse fail");
+		ts_data->reset_on_first_unblank = of_property_read_bool(
+			ts_data->dev->of_node, "focaltech,reset-on-first-unblank");
 	} else {
 		if (ts_data->dev->platform_data) {
 			memcpy(ts_data->pdata, ts_data->dev->platform_data, pdata_size);
@@ -1656,6 +1658,20 @@ static int fts_ts_resume(struct device *dev)
 	struct fts_ts_data *ts_data = fts_data;
 
 	FTS_FUNC_ENTER();
+	if (ts_data->reset_on_first_unblank) {
+		ts_data->reset_on_first_unblank = false;
+		if (!ts_data->suspended &&
+		    gpio_is_valid(ts_data->pdata->reset_gpio)) {
+			fts_irq_disable();
+			synchronize_irq(ts_data->irq);
+			fts_release_all_finger();
+			fts_reset_proc(200);
+			fts_tp_state_recovery(ts_data);
+			fts_irq_enable();
+			FTS_INFO("reinitialized touch after first unblank");
+		}
+	}
+
 	if (!ts_data->suspended) {
 		FTS_DEBUG("Already in awake state");
 		return 0;
