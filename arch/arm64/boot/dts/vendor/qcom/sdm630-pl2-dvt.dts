@@ -4,6 +4,7 @@
 #include "sdm630.dtsi"
 #include "sdm630-mtp.dtsi"
 #include "sdm630-pl2.dtsi"
+#include "../fih/nokia/camera/camera-pl2-evt.dtsi"
 #include "../fih/nokia/charger/charger-evt1.dtsi"
 #include "../fih/nokia/display/dsi-panel-fih-ft8716-1080p-video-pl2.dtsi"
 #include "../fih/nokia/misc/keypad.dtsi"
@@ -23,9 +24,45 @@
 	status = "okay";
 };
 
-/* Leave reference-board peripherals off until PL2 variants are wired up. */
-&cci {
+&tavil_snd {
 	status = "disabled";
+};
+
+&int_codec {
+	status = "okay";
+	qcom,model = "sdm660-snd-card-pl2";
+	qcom,msm-hs-micbias-type = "internal";
+	qcom,msm-micbias1-ext-cap;
+	qcom,wsa-disable;
+	/delete-property/ qcom,us-euro-gpios;
+	/delete-property/ qcom,ext-disp-audio-rx;
+	qcom,audio-routing =
+		"RX_BIAS", "INT_MCLK0",
+		"SPK_RX_BIAS", "INT_MCLK0",
+		"INT_LDO_H", "INT_MCLK0",
+		"RX_I2S_CLK", "INT_MCLK0",
+		"TX_I2S_CLK", "INT_MCLK0",
+		"MIC BIAS Internal2", "Headset Mic",
+		"AMIC2", "MIC BIAS Internal2",
+		"MIC BIAS External", "Handset Mic",
+		"AMIC1", "MIC BIAS External",
+		"MIC BIAS External", "Secondary Mic",
+		"AMIC3", "MIC BIAS External",
+		"PDM_IN_RX1", "PDM_OUT_RX1",
+		"PDM_IN_RX2", "PDM_OUT_RX2",
+		"PDM_IN_RX3", "PDM_OUT_RX3",
+		"ADC1_IN", "ADC1_OUT",
+		"ADC2_IN", "ADC2_OUT",
+		"ADC3_IN", "ADC3_OUT";
+};
+
+&pmic_analog_codec {
+	status = "okay";
+	qcom,cdc-micbias-cfilt-mv = <2700000>;
+};
+
+&msm_sdw_codec {
+	status = "okay";
 };
 
 &i2c_6 {
