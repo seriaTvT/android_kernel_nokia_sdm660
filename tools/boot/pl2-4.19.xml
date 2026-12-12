@@ -4,7 +4,7 @@
   <project remote="pl2-github" name="LineageOS/android_device_nokia_PL2" path="device/nokia/PL2" upstream="refs/heads/lineage-24.0" revision="13048ee6ffc83d280e7347a4dd2c406cabda27f9" clone-depth="1" />
   <project remote="pl2-github" name="LineageOS/android_device_nokia_sdm660-common" path="device/nokia/sdm660-common" upstream="refs/heads/lineage-24.0" revision="cae917b2c11d153f055510df824852bd0fea6a90" clone-depth="1" />
   <project remote="pl2-github" name="LineageOS/android_hardware_samsung_slsi_nfc" path="hardware/samsung_slsi/nfc" upstream="refs/heads/lineage-24.0" revision="88490b4408246e6c10ef1a6942844796f66dee5e" clone-depth="1" />
-  <project remote="pl2-github" name="seriaTvT/android_kernel_nokia_sdm660" path="kernel/nokia/sdm660" upstream="refs/heads/pl2/lineage-24.0-4.19" revision="ca249b26457c71d8dc5095eb2e44edce23a25a2f" clone-depth="1" />
+  <project remote="pl2-github" name="seriaTvT/android_kernel_nokia_sdm660" path="kernel/nokia/sdm660" upstream="refs/heads/pl2/lineage-24.0-4.19" revision="507bea78c63d14759955ca13b9d6ca9562cfe79b" clone-depth="1" />
   <project remote="pl2-github" name="TheMuppets/proprietary_vendor_nokia_PL2" path="vendor/nokia/PL2" upstream="refs/heads/lineage-24.0" revision="8c4031c413d9cb90770aa0154a63f20d8cb83cad" clone-depth="1" />
   <project remote="pl2-github" name="TheMuppets/proprietary_vendor_nokia_sdm660-common" path="vendor/nokia/sdm660-common" upstream="refs/heads/lineage-24.0" revision="08eb7378a6ae12a51c46b254190f1db00704c789" clone-depth="1" />
 </manifest>

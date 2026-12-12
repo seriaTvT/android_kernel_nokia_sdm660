@@ -297,3 +297,28 @@ audio interrupt. The codec driver requests a high-level interrupt.
 A temporary DVT image setting the type to ``IRQ_TYPE_LEVEL_HIGH``
 removed the GIC warning and retained display, touch registration
 and ADB. Audio playback still needs testing under Android.
+
+Full system migration
+---------------------
+
+The existing PL2 LineageOS 22.2 installation uses standalone ext4
+system and vendor partitions on both slots. The 24.0 device tree
+uses retrofit dynamic partitions. It places metadata for the logical
+partitions on the physical system partition of each slot. Build the
+regular ROM with ``m bacon`` and the first-install retrofit package
+with ``m otardppackage``. The first-install OTA should identify itself
+as a retrofit package and carry images for the physical system and
+vendor partitions.
+
+Before an A-slot test, the running slot was confirmed as B.
+The original boot images and byte-for-byte backups of ``system_a``,
+``vendor_a`` and ``logdump`` were checked against device hashes.
+The 24.0 fstab uses the shared ``logdump`` partition for ``/metadata``
+and both slots use the same userdata partition. Switching back to
+slot B only restores the previous kernel and system volumes.
+
+The 24.0 device tree already sets ``ro.bpf.kver_override=5.10.239``
+for the upstream LineageOS BPF loader. The PL2 4.19 kernel contains the
+BPF backports and shares the BPF core tree, arm64 JIT, network filter
+implementation and UAPI with the official SM8250 4.19 reference.
+Networking and Android service startup still need a full boot test.
