@@ -322,8 +322,10 @@ Before an A-slot test, the running slot was confirmed as B.
 The original boot images and byte-for-byte backups of ``system_a``,
 ``vendor_a`` and ``logdump`` were checked against device hashes.
 The 24.0 fstab uses the shared ``logdump`` partition for ``/metadata``
-and both slots use the same userdata partition. Switching back to
-slot B only restores the previous kernel and system volumes.
+and both slots use the same userdata partition. The installed 22.2
+fstab uses ``fileencryption=ice``, while 24.0 uses v2 file encryption
+with inline encryption. Slot B preserves the boot and system volumes.
+Back up user data separately before attempting the first Android boot.
 
 The 24.0 device tree already sets ``ro.bpf.kver_override=5.10.239``
 for the upstream LineageOS BPF loader. The PL2 4.19 kernel contains the
