@@ -384,5 +384,33 @@ file-based encryption. Touch and physical buttons worked in Android.
 SurfaceFlinger, vold, netd and the audio and camera service processes
 started. Enabling Wi-Fi failed because the vendor HAL could not open
 ``/dev/wlan``. The shipped kernel config had ``CONFIG_QCA_CLD_WLAN``
-disabled, and ``wlan0`` did not appear. Radio, Bluetooth, audio
-playback and camera capture still require functional testing.
+disabled, and ``wlan0`` did not appear.
+
+Hardware tests after first boot
+-------------------------------
+
+On the released DVT image, the touchscreen was unresponsive on the
+first screen and recovered after a display power cycle. FocalTech probed
+successfully and the logs recorded its recovery on the later unblank.
+The user also reported that Bluetooth could scan, but attempting to
+pair reset the phone. Android later recorded a separate panic with
+the modem crashing during subsystem restart. The pairing attempt
+itself did not leave a readable panic trace.
+
+Android enumerated zero cameras and the ALSA timer was the only sound
+device. The shipped tree disabled CCI and selected the Tavil reference
+sound card. Restore the DVT camera wiring and the internal codec
+configuration from the PL2 4.4 tree. Media compatibility tests showed
+the HAL progressing past its missing ``msm_config`` node once the
+legacy group was supplied. The HAL then rejected the 4.19 subdevice
+types. The legacy ioctl now also returns the 4.4 subdevice type.
+
+The modem repeatedly failed and restarted on the release kernel.
+A temporary boot confirmed that it could share the stock 8 MiB FIH NV
+region with the modem. Both the combined hardware test and the test
+using the original DVT peripherals with only the NV phandle added
+reset before Android reported boot completion. The handset returned
+to the installed kernel and the desktop. Use the modem's SMEM failure
+reason for the next test. Playback, recording, camera capture, first
+unblank touch and Bluetooth pairing are still unverified on the new
+kernel.

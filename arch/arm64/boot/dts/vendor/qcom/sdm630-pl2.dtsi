@@ -34,6 +34,8 @@
 };
 
 &pil_modem {
+	/* SMEM_SSR_REASON_MSS0, used by the PL2 4.4 modem driver. */
+	qcom,smem-id = <421>;
 	fih,nv-memory-region = <&fih_nv>;
 };
 
