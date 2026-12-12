@@ -69,6 +69,10 @@
 	};
 };
 
+&wcd9xxx_intc {
+	interrupts = <GIC_SPI 177 IRQ_TYPE_LEVEL_HIGH>;
+};
+
 /* PL2 panel data is needed before enabling the display. */
 &mdss_mdp {
 	status = "disabled";

@@ -261,7 +261,8 @@ Run from the Android source root in Bash::
 The PL2 product uses recovery-as-boot. The build output is
 ``out-pl2/target/product/PL2/boot.img``. The reference build completed
 with the four DTBs and a legacy LZ4 recovery ramdisk. Its 17,516,724-byte
-kernel payload exceeded the existing load-address gap by 772,276 bytes.
+kernel payload exceeded the gap encoded in the version 0 header by
+772,276 bytes.
 The successful incremental build took 11 minutes 47 seconds and used
 about 24 GiB of SSD output space.
 
@@ -280,5 +281,19 @@ SELinux enforcing, an active USB gadget, the FT8716 panel and an
 ``fts_ts`` binding at I2C ``4-0038``. Both boot-slot hashes matched
 the backups. The active Android 15 system and vendor partitions
 could be read using ``ro,noload``. The GIC interrupt-translation
-warning was still present. The test covers recovery on DVT.
-The four-DTB boot image and full Android startup still need validation.
+warning was still present in this first image.
+
+A second temporary boot used all four DTBs, the same recovery kernel
+and ramdisk, and the original version 0 header. The kernel payload
+was 17,539,379 bytes. The DVT device selected hardware ID ``3 2 0``
+and recovered ADB, display and FT8716 registration. The bootloader's
+live DT reported ``linux,initrd-start = 0x84429000`` on both boots,
+above the actual kernel address range. The nominal gap check is
+conservative for the tested PL2 fastboot path. Installed boot and
+the other PL2 hardware variants still need verification.
+
+The live DVT device tree had no trigger type for the WCD9xxx
+audio interrupt. The codec driver requests a high-level interrupt.
+A temporary DVT image setting the type to ``IRQ_TYPE_LEVEL_HIGH``
+removed the GIC warning and retained display, touch registration
+and ADB. Audio playback still needs testing under Android.
